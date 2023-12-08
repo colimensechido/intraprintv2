@@ -10,6 +10,10 @@
     <script type="text/javascript" src="/eel.js"></script>
     <script type="text/javascript" src="src/js/jquery-3.7.1.js"></script>
     <script type="text/javascript" src="src/js/bootstrap.bundle.min.js"></script>
+    <link href="src/datatables.min.css" rel="stylesheet">
+ 
+    <script src="src/datatables.min.js"></script>
+
 </head>
 <body>
 
@@ -28,17 +32,45 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#" id="anchorConfiguracion">Configuración</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="anchorUsuario">Usuario</a>
+                    </li>
                 </ul>
             </div>
           
           </nav>
     </div>
 
-    <div class="container">
+    <div class="container mt-4">
 
         <div class="row">
-            <button type="button" class="btn btn-primary" onclick="obtenerImpresoras()" >CARGAR CONFIG</button>
-            <button type="button" class="btn btn-primary" onclick="imprimir()" >Imprimir</button>
+
+            <div class="col-6">
+                <label for="selectTipoEtiquetas">Selecciona el tipo de etiquetado</label>
+                <select name="selectTipoEtiquetas" id="selectTipoEtiquetas" class="form-control">
+                </select>
+
+            </div>
+
+            <div class="col-6">
+                <label for="inputBuscar">Filtro de búsqueda</label>
+                <input type="text" name="inputBuscar" id="inputBuscar" class="form-control" placeholder="Ingresa el filtro de búsqueda">
+                
+            </div>
+
+            <div class="col-6 mt-4">
+                <button type="button" class="btn btn-primary" onclick="imprimir()" >Imprimir</button>
+            </div>
+
+            <div class="col-6 mt-4">
+                <button type="button" class="btn btn-primary" onclick="get_tableEtiquetas()" >Buscar</button>
+            </div>
+
+
+            <div class="col-12 mt-4">
+                <div id="basic-datatable-container"></div>
+            </div>
+
         </div>
 
     </div>
@@ -61,6 +93,17 @@
                         <select name="selectImpresora" id="selectImpresora" class="form-control">
                         </select>
                     </div>
+
+                    <div class="form-group col-12">
+                        <label for="selectConfiguracion" class="col-form-label">Selecciona una configuración</label>
+                        <select class="form-control" id="selectConfiguracion">
+                        </select>
+                    </div>
+
+
+                    <div class="form-group col-12">
+                        <button type="button" class="btn btn-primary" onclick="obtenerConfiguracion()" >Recargar configuración</button>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -69,6 +112,62 @@
           </div>
         </div>
       </div>
+
+
+      <div class="modal" tabindex="-1" id="modalEtiquetar">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Etiqueta de forma individual</h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div class="modal-body">
+      
+              <div class="form-group col-12">
+                  <label for="txtCodigo">Titulo</label>
+                  <input type="text" class="form-control" id="txtTitulo" placeholder="Titulo" disabled>
+              </div>
+      
+              <div class="form-group col-12">
+                  <label for="txtCantidad">Cantidad</label>
+                  <input type="number" class="form-control" id="txtCantidad" placeholder="Cantidad">
+              </div>
+              
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+              <button type="button" class="btn btn-primary" id="btnImprimir">Imprimir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" tabindex="-1" id="modalLogin">
+        <div class="modal-dialog modal-fullscreen">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Ingresa tus credenciales (INTRA)</h5>
+            </div>
+            <div class="modal-body">
+                <div class="form-group col-12">
+                    <label for="txtUsuario">Usuario</label>
+                    <input type="text" class="form-control" id="txtUsuario" placeholder="Usuario">
+                </div>
+
+                <div class="form-group col-12">
+                    <label for="txtPassword">Contraseña</label>
+                    <input type="password" class="form-control" id="txtPassword" placeholder="Contraseña">
+                </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-primary" id="guardarLogin">Guardar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
 </body>
 
 
@@ -85,12 +184,136 @@
 
 <script>
 
-    let impresoraSeleccionada = "";
+    let id_user = 0;
 
-    $(document).ready(function(){
+    let dataTabla = [];
+    let impresoraSeleccionada = "";
+    let unit_qr = '';
+    let unit_titulo = '';
+    let unit_subtitulo = '';
+    let unit_texto = '';
+    let unit_cantidad = '';
+
+
+    let body = '';
+
+    $(document).ready(async function(){
+
+        $("#modalLogin").modal('show');
+
+        
+    });
+
+    $("#anchorUsuario").click(function(){
+        $("#modalLogin").modal('show');
+    });
+
+    $("#guardarLogin").click(async function(){
+        if ($("#txtUsuario").val() == "" || $("#txtPassword").val() == "") {
+            alert("Ingresa el usuario y contraseña");
+            return;
+        }
+
+        
+
+        usuario_contraseña = $("#txtUsuario").val() + "|" + $("#txtPassword").val();
+
+        const response = JSON.parse(await get_intra(5, 1, 1, 1, usuario_contraseña));
+
+        if (response.err == '1') {
+            alert("Usuario o contraseña incorrectos");
+            return;
+        }
+        
+
+
+        id_user = response.idResp;
+        $("#modalLogin .modal-body").html("<h3>¡Bienvenido " + usuario_contraseña.split("|")[0] + "!</h3> <p>Ya puedes comenzar a utilizar el sistema</p>");
+        $("#modalLogin .modal-footer").html("<button type='button' class='btn btn-primary' data-dismiss='modal'>Cerrar</button>");
+        $("#modalLogin .modal-header").html("<h5 class='modal-title'>Bienvenido</h5>" );
+        $("#modalLogin").modal('hide');
+
+        $("#guardarLogin").hide();
+        
+
+        await obtenerConfiguracion();
+        $("#selectTipoEtiquetas").append("<option value=''>Cargando opciones ...</option>");
+        await select_TiposEtiquetas();
+
+
+        $("#selectConfiguracion").html('<option value="0">Cargando...</option>')
+        await obtenerSelectConfiguracion();
+
+        $("#btnImprimir").click(function (){
+            if ($("#txtCantidad").val() == "") {
+                alert("Ingresa la cantidad de etiquetas a imprimir");
+                return;
+            }
+            if ($("#txtCantidad").val() <= 0) {
+                alert("Ingresa una cantidad mayor a 0");
+                return;
+            }
+            printEtiqueta(unit_qr, unit_titulo, unit_subtitulo, unit_texto, $("#txtCantidad").val(), body);
+            $("#modalEtiquetar").modal("hide");
+        });
+
+
+    });
+
+async function select_TiposEtiquetas(){
+    try {
+        const response = JSON.parse(await get_intra(801, 6, 13, 0, 0));
+        select = JSON.parse(response.json)
+        await cargarSelect3("selectTipoEtiquetas", select);
+        
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function get_tableEtiquetas(){
+    try {
+        if ($("#selectTipoEtiquetas").val() == "") {
+            alert("Selecciona un tipo de etiqueta");
+            return;
+        }
+        const response = JSON.parse(await get_intra(801, 6, 12, $("#selectTipoEtiquetas").val(), $("#inputBuscar").val()));
+        let tabla = JSON.parse(response.json);
+        table(tabla, true, true);
+
+        dataTabla = tabla;
+        //check if exists tabla.Acciones and delete it
+        if (dataTabla[0].Acciones) {
+            delete dataTabla[0].Acciones;
+        }
+
+
+        
+
+    }
+    catch (error) {
+        console.error(error);
+    }
+}
+
+function get_intra(pantalla, op, accion, idjson, datjson){
+
+    return new Promise(resolve => {
+        eel.get_intra(pantalla, op, accion, idjson, datjson, id_user)(async function(res){
+            await resolve(res);
+            return res;
+        });
+    });
+}
+
+    function obtenerConfiguracion(){
+        if(id_user == 0){
+            alert("Inicia sesión para poder obtener la configuración");
+            return;
+        }
         eel.obtener_data()(async function(res){
             res = JSON.parse(res);
-            console.log(res.default_printer)
             
             impresoraSeleccionada = res.default_printer;
             await cargarSelect("selectImpresora", res.impresoras);
@@ -100,13 +323,34 @@
             });
             $("#selectImpresora").val(impresoraSeleccionada);
         });
-
-
-    });
+    }
 
 
     function imprimir(){
-        eel.imprimir(impresoraSeleccionada)(async function(res){
+        if (impresoraSeleccionada == "") {
+            alert("Selecciona una impresora");
+            return;
+        }
+        if (dataTabla.length == 0) {
+            alert("No hay datos para imprimir");
+            return;
+        }
+
+        if (body == "") {
+            alert("Selecciona una configuración");
+            return;
+        }
+
+        for(etiqueta  in dataTabla){
+            printEtiqueta(dataTabla[etiqueta].CodigoQR,dataTabla[etiqueta].Titulo,dataTabla[etiqueta].SubTitulo,dataTabla[etiqueta].Texto,dataTabla[etiqueta].Num_Pzas, body);
+        }
+    }
+
+
+    function printEtiqueta(Qr,Titulo,SubTitulo,Texto,Cantidad_Impresiones,selected_configuracion){
+        console.log("imprimiendo");
+        console.log(Qr,Titulo,SubTitulo,Texto,Cantidad_Impresiones,selected_configuracion);
+        eel.imprimir(impresoraSeleccionada, Qr,Titulo,SubTitulo,Texto,Cantidad_Impresiones,selected_configuracion)(async function(res){
             console.log(res);
         });
     }
@@ -117,11 +361,33 @@
         $("#"+id_select).empty();
         $("#"+id_select).append("<option value=''>Selecciona una opción</option>");
         for(elemento in array){
-            console.log(array[elemento]);
             $("#"+id_select).append("<option value='"+array[elemento].Txt+"'>"+array[elemento].Txt+"</option>");
         }
     }
 
+    async function cargarSelect2(id_select, array){
+        $("#"+id_select).empty();
+        $("#"+id_select).append("<option value=''>Selecciona una opción</option>");
+        for(elemento in array){
+            $("#"+id_select).append("<option value='"+array[elemento].Id+"'>"+array[elemento].Txt+"</option>");
+        }
+    }
+
+    async function cargarSelect3(id_select, array){
+        $("#"+id_select).empty();
+        $("#"+id_select).append("<option value=''>Selecciona una opción</option>");
+        for(elemento in array){
+            $("#"+id_select).append("<option value='"+array[elemento].Id+"'>"+array[elemento].Texto+"</option>");
+        }
+    }
+
+    async function cargarSelect4(id_select, array){
+        $("#"+id_select).empty();
+        $("#"+id_select).append("<option value=''>Selecciona una opción</option>");
+        for(elemento in array){
+            $("#"+id_select).append("<option value='"+array[elemento].Configuracion+"'>"+array[elemento].Txt+"</option>");
+        }
+    }
 
     //función por si el resize es menor a 800x600 en el navegador entonces se coloca 800x600
     function resize(){
@@ -139,6 +405,76 @@
     $(window).on('resize', function(){
         resize();
     });
+
+    function table(b, paginate, filter) {
+    //b = $.parseJSON(b);
+    $('#basic-datatable-container').empty();
+    let columns = [];
+    let table = `<table id="basic-datatable" class="table dt-responsive" width="100%"><thead><tr>`;
+    for (let key in b[0]) {
+        if (key != "IdRegistro") {
+            table += `<th>${key.replaceAll("_", " ")}</th>`;
+            columns.push({ "data": key })
+        }
+    }
+    table += `</tr></thead><tbody></tbody></table>`;
+    $('#basic-datatable-container').html(table);
+    $('#basic-datatable').DataTable();
+    $('#basic-datatable').DataTable().clear();
+    $('#basic-datatable').DataTable().destroy();
+    $('#basic-datatable').DataTable({
+        bFilter: filter,
+        paging: paginate,
+        pageLength: 25,
+        oLanguage: {
+            oPaginate: {
+                "sPrevious": "<i class='fa fa-angle-left text-primary mr-3' aria-hidden='true'></i>", // This is the link to the previous page
+                "sNext": "<i class='fa fa-angle-right text-primary ml-3' aria-hidden='true'></i>", // This is the link to the next page
+            },
+            sSearch: "<b class='datatable-filter_label datatable-filter_label-simple'>Búsqueda Básica:</b><b class='datatable-filter_label datatable-filter_label-avanzada d-none'>Búsqueda avanzada:</b>",
+            sLengthMenu: "Mostrar _MENU_",
+        },
+        ordering: true,
+        order: [],
+        data: b,
+        columns: columns
+    });
+
+    if (filter) {
+       // RowBusquedaAvanzada();
+    }
+}
+
+    function etiquetarIndividual(qr, titulo, subtitulo, texto, cantidad) {
+        unit_qr = qr;
+        unit_titulo = titulo;
+        unit_subtitulo = subtitulo;
+        unit_texto = texto;
+        unit_cantidad = cantidad;
+
+        $("#txtTitulo").val(unit_titulo);
+        $("#txtCantidad").val(1);
+        $("#modalEtiquetar").modal("show");
+
+    }
+
+    async function obtenerSelectConfiguracion(){
+        const response = JSON.parse(await get_intra(801, 6, 18, 0, 0));
+        select = JSON.parse(response.json)
+        console.log(select);
+        await cargarSelect4("selectConfiguracion", select);
+        $("#selectConfiguracion").on('change', function(){
+            body = $(this).val();
+        });
+
+
+        $("#selectConfiguracion").val("^XA^FO165,60^BQN,2,5^FDQA,@QR^FS^CFA,25^FO385,40^A0^FB350,3,0,J^FD@TITULO^FS^FO385,110^A0^FD@SUBTITULO^FS^FO385,170^A0^FB350,5,0,J^FD@TEXTO^FS^XZ");
+        body = $("#selectConfiguracion").val();
+
+
+
+    }
+
 
 
 </script>
