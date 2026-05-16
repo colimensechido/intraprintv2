@@ -30,6 +30,9 @@
               <!-- Links -->
                 <ul class="navbar-nav">
                     <li class="nav-item">
+                        <a class="nav-link" href="#" id="anchorConexion">Conexión</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="#" id="anchorConfiguracion">Configuración</a>
                     </li>
                     <li class="nav-item">
@@ -77,32 +80,59 @@
 
 
 
-    <div class="modal" tabindex="-1" role="dialog" id="modalConfiguracion">
+    <div class="modal" tabindex="-1" role="dialog" id="modalPerfiles">
         <div class="modal-dialog modal-lg" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title">Configuración de impresora</h5>
+              <h5 class="modal-title">Perfiles de conexión</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
               </button>
             </div>
             <div class="modal-body">
-                <div class="row" id="modalConfiguracionContainer">
-                    <div class="form-group col-12">
-                        <label for="selectImpresora">Selecciona la impresora</label>
-                        <select name="selectImpresora" id="selectImpresora" class="form-control">
-                        </select>
+                <div class="row" id="modalPerfilesContainer">
+                    <div class="col-12">
+                        <h6 class="mb-2">Conexión a Apps</h6>
                     </div>
-
-                    <div class="form-group col-12">
-                        <label for="selectConfiguracion" class="col-form-label">Selecciona una configuración</label>
-                        <select class="form-control" id="selectConfiguracion">
-                        </select>
+                    <div class="form-group col-12 col-md-6">
+                        <label for="selectPerfil">Perfil activo</label>
+                        <select id="selectPerfil" class="form-control"></select>
                     </div>
-
-
+                    <div class="form-group col-12 col-md-6 d-flex align-items-end">
+                        <button type="button" id="btnNuevoPerfil" class="btn btn-secondary ml-md-2">Nuevo perfil</button>
+                        <button type="button" id="btnHacerActivo" class="btn btn-outline-success ml-2">Hacer activo</button>
+                        <button type="button" id="btnEliminarPerfil" class="btn btn-outline-danger ml-2">Eliminar</button>
+                    </div>
+                    <div class="form-group col-12 col-md-6">
+                        <label for="inputNombrePerfil">Nombre del perfil</label>
+                        <input type="text" id="inputNombrePerfil" class="form-control" placeholder="INTRA_DEV">
+                    </div>
                     <div class="form-group col-12">
-                        <button type="button" class="btn btn-primary" onclick="obtenerConfiguracion()" >Recargar configuración</button>
+                        <label for="inputEndpoint">URL de ENDPOINT</label>
+                        <div class="input-group">
+                            <input type="text" id="inputEndpoint" class="form-control" placeholder="https://.../api/.../Funcion">
+                            <div class="input-group-append">
+                                <button type="button" id="btnProbarEndpoint" class="btn btn-outline-info">Probar</button>
+                            </div>
+                        </div>
+                        <small id="helpTestEndpoint" class="form-text text-muted"></small>
+                    </div>
+                    <div class="form-group col-12 col-md-6">
+                        <label for="inputUsuario">Usuario</label>
+                        <input type="text" id="inputUsuario" class="form-control" placeholder="usuario">
+                    </div>
+                    <div class="form-group col-12 col-md-6">
+                        <label for="inputPassword">Contraseña</label>
+                        <input type="password" id="inputPassword" class="form-control" placeholder="contraseña">
+                    </div>
+                    <div class="form-group col-12">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="chkRecordar">
+                            <label class="form-check-label" for="chkRecordar">Recordar credenciales en este equipo</label>
+                        </div>
+                    </div>
+                    <div class="form-group col-12">
+                        <button type="button" id="btnGuardarPerfil" class="btn btn-primary">Guardar perfil</button>
                     </div>
                 </div>
             </div>
@@ -112,6 +142,41 @@
           </div>
         </div>
       </div>
+
+            <div class="modal" tabindex="-1" role="dialog" id="modalConfiguracion">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Configuración de impresión</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                                <div class="row" id="modalImpresionContainer">
+                                        <div class="col-12">
+                                                <h6 class="mb-2">Impresora</h6>
+                                        </div>
+                                        <div class="form-group col-12">
+                                                <label for="selectImpresora">Selecciona la impresora</label>
+                                                <select name="selectImpresora" id="selectImpresora" class="form-control"></select>
+                                        </div>
+                                        <div class="form-group col-12">
+                                                <label for="selectConfiguracion" class="col-form-label">Selecciona una configuración de etiqueta</label>
+                                                <select class="form-control" id="selectConfiguracion"></select>
+                                        </div>
+                                        <div class="form-group col-12 mb-4">
+                                                <button type="button" class="btn btn-outline-primary" onclick="obtenerConfiguracion()">Recargar impresoras</button>
+                                                <button type="button" id="btnGuardarImpresion" class="btn btn-primary ml-2">Guardar</button>
+                                        </div>
+                                </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
 
       <div class="modal" tabindex="-1" id="modalEtiquetar">
@@ -148,9 +213,13 @@
         <div class="modal-dialog modal-fullscreen">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title">Ingresa tus credenciales (INTRA)</h5>
+              <h5 class="modal-title">Ingresa tus credenciales (perfil activo)</h5>
             </div>
             <div class="modal-body">
+                <div class="alert alert-light" role="alert">
+                    Perfil activo: <strong id="lblPerfilActivo"></strong>
+                    <div><small class="text-muted" id="lblEndpointActivo"></small></div>
+                </div>
                 <div class="form-group col-12">
                     <label for="txtUsuario">Usuario</label>
                     <input type="text" class="form-control" id="txtUsuario" placeholder="Usuario">
@@ -159,6 +228,12 @@
                 <div class="form-group col-12">
                     <label for="txtPassword">Contraseña</label>
                     <input type="password" class="form-control" id="txtPassword" placeholder="Contraseña">
+                </div>
+                <div class="form-group col-12">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="chkRememberLogin">
+                        <label class="form-check-label" for="chkRememberLogin">Recordar credenciales para este perfil</label>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -198,10 +273,11 @@
     let body = '';
 
     $(document).ready(async function(){
-
-        $("#modalLogin").modal('show');
-
-        
+        await initProfilesUI();
+        // Mostrar perfiles primero para seleccionar endpoint antes del login
+        await showProfilesFirst();
+        // Luego intentar autologin o pedir credenciales
+        tryAutoLoginOrPrompt();
     });
 
     $("#anchorUsuario").click(function(){
@@ -209,55 +285,7 @@
     });
 
     $("#guardarLogin").click(async function(){
-        if ($("#txtUsuario").val() == "" || $("#txtPassword").val() == "") {
-            alert("Ingresa el usuario y contraseña");
-            return;
-        }
-
-        
-
-        usuario_contraseña = $("#txtUsuario").val() + "|" + $("#txtPassword").val();
-
-        const response = JSON.parse(await get_intra(5, 1, 1, 1, usuario_contraseña));
-
-        if (response.err == '1') {
-            alert("Usuario o contraseña incorrectos");
-            return;
-        }
-        
-
-
-        id_user = response.idResp;
-        $("#modalLogin .modal-body").html("<h3>¡Bienvenido " + usuario_contraseña.split("|")[0] + "!</h3> <p>Ya puedes comenzar a utilizar el sistema</p>");
-        $("#modalLogin .modal-footer").html("<button type='button' class='btn btn-primary' data-dismiss='modal'>Cerrar</button>");
-        $("#modalLogin .modal-header").html("<h5 class='modal-title'>Bienvenido</h5>" );
-        $("#modalLogin").modal('hide');
-
-        $("#guardarLogin").hide();
-        
-
-        await obtenerConfiguracion();
-        $("#selectTipoEtiquetas").append("<option value=''>Cargando opciones ...</option>");
-        await select_TiposEtiquetas();
-
-
-        $("#selectConfiguracion").html('<option value="0">Cargando...</option>')
-        await obtenerSelectConfiguracion();
-
-        $("#btnImprimir").click(function (){
-            if ($("#txtCantidad").val() == "") {
-                alert("Ingresa la cantidad de etiquetas a imprimir");
-                return;
-            }
-            if ($("#txtCantidad").val() <= 0) {
-                alert("Ingresa una cantidad mayor a 0");
-                return;
-            }
-            printEtiqueta(unit_qr, unit_titulo, unit_subtitulo, unit_texto, $("#txtCantidad").val(), body);
-            $("#modalEtiquetar").modal("hide");
-        });
-
-
+        await doLogin($("#txtUsuario").val(), $("#txtPassword").val(), $("#chkRememberLogin").is(":checked"));
     });
 
 async function select_TiposEtiquetas(){
@@ -397,7 +425,12 @@ function get_intra(pantalla, op, accion, idjson, datjson){
     }
 
 
-    $("#anchorConfiguracion").on('click', function(){
+    $("#anchorConexion").on('click', function(){
+        $("#modalPerfiles").modal('show');
+    });
+    $("#anchorConfiguracion").on('click', async function(){
+        // Al abrir, precargar impresoras y plantilla guardada
+        await initPrintingUI();
         $("#modalConfiguracion").modal('show');
     });
 
@@ -473,6 +506,218 @@ function get_intra(pantalla, op, accion, idjson, datjson){
 
 
 
+    }
+
+    // =============================
+    // Sección: Configuración de Apps
+    // =============================
+    let _config = null;
+
+    async function initProfilesUI(){
+        try{
+            _config = JSON.parse(await eel.config_get()());
+        }catch(e){
+            _config = {active: '', profiles: {}};
+        }
+
+        renderProfiles();
+
+        // Rellenar credenciales en login si existen y están marcadas para recordar
+        const creds = JSON.parse(await eel.get_saved_credentials()());
+        if(creds.username){ $("#txtUsuario").val(creds.username); $("#chkRememberLogin").prop('checked', true); }
+        if(creds.password){ $("#txtPassword").val(creds.password); }
+
+        // Handlers UI
+        $("#btnNuevoPerfil").off('click').on('click', function(){
+            const name = prompt('Nombre del nuevo perfil:', 'INTRA_DEV');
+            if(!name) return;
+            $("#inputNombrePerfil").val(name);
+            $("#inputEndpoint").val('');
+            $("#inputUsuario").val('');
+            $("#inputPassword").val('');
+        });
+
+        $("#btnHacerActivo").off('click').on('click', async function(){
+            const name = $("#selectPerfil").val();
+            if(!name){ alert('Selecciona un perfil'); return; }
+            _config = JSON.parse(await eel.config_set_active(name)());
+            renderProfiles();
+            alert('Perfil activo actualizado');
+        });
+
+        $("#btnGuardarPerfil").off('click').on('click', async function(){
+            const name = ($("#inputNombrePerfil").val()||'').trim();
+            if(!name){ alert('Ingresa un nombre de perfil'); return; }
+            const endpoint = $("#inputEndpoint").val();
+            const username = $("#inputUsuario").val();
+            const password = $("#inputPassword").val();
+            const remember = $("#chkRecordar").is(":checked");
+            const makeActive = true;
+            const res = JSON.parse(await eel.config_save_profile(name, endpoint, username, password, makeActive, remember)());
+            if(res.status === 'error'){ alert(res.message||'No se pudo guardar el perfil'); return; }
+            _config = res;
+            renderProfiles();
+            alert('Perfil guardado');
+        });
+
+        $("#btnEliminarPerfil").off('click').on('click', async function(){
+            const name = $("#selectPerfil").val();
+            if(!name){ alert('Selecciona un perfil'); return; }
+            if(!confirm(`¿Eliminar el perfil "${name}"?`)) return;
+            _config = JSON.parse(await eel.config_delete_profile(name)());
+            renderProfiles();
+            alert('Perfil eliminado');
+        });
+
+        $("#btnProbarEndpoint").off('click').on('click', async function(){
+            const url = $("#inputEndpoint").val();
+            if(!url){ $("#helpTestEndpoint").text('Ingresa una URL para probar.').removeClass('text-success').addClass('text-danger'); return; }
+            $("#helpTestEndpoint").text('Probando...').removeClass('text-danger').removeClass('text-success');
+            const res = JSON.parse(await eel.config_test_endpoint(url)());
+            if(res.ok){
+                $("#helpTestEndpoint").text(`Conectado. Código HTTP ${res.status}`).removeClass('text-danger').addClass('text-success');
+            }else{
+                $("#helpTestEndpoint").text(`No se pudo conectar: ${res.message||''}`).removeClass('text-success').addClass('text-danger');
+            }
+        });
+
+        $("#selectPerfil").off('change').on('change', function(){
+            const name = $(this).val();
+            const p = (_config.profiles||{})[name];
+            if(!p) return;
+            $("#inputNombrePerfil").val(p.name||name);
+            $("#inputEndpoint").val(p.endpoint||'');
+            $("#inputUsuario").val(p.username||'');
+            $("#inputPassword").val(p.password||'');
+        });
+
+        // Actualizar encabezado del modal de login con perfil/endpoint activos
+        const active = _config.active;
+        const prof = (_config.profiles||{})[active] || {};
+        $("#lblPerfilActivo").text(active||'(sin perfil)');
+        $("#lblEndpointActivo").text(prof.endpoint||'(sin endpoint)');
+    }
+
+    // Abre el modal de perfiles y espera a que el usuario lo cierre
+    async function showProfilesFirst(){
+        return new Promise(resolve => {
+            const canClose = () => {
+                const hasProfiles = _config && _config.profiles && Object.keys(_config.profiles).length > 0;
+                const active = _config && _config.active;
+                const prof = (_config && _config.profiles) ? _config.profiles[active] : null;
+                return hasProfiles && active && prof && (prof.endpoint||'').trim().length > 0;
+            };
+
+            const onHide = (e) => {
+                if (!canClose()){
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    $("#helpTestEndpoint").text('Debes crear y activar un perfil con endpoint antes de continuar.').removeClass('text-success').addClass('text-danger');
+                    return false;
+                }
+            };
+
+            const onHidden = () => {
+                $("#modalPerfiles").off('hide.bs.modal', onHide);
+                renderProfiles();
+                resolve();
+            };
+
+            $("#modalPerfiles").on('hide.bs.modal', onHide);
+            $("#modalPerfiles").one('hidden.bs.modal', onHidden);
+            $("#modalPerfiles").modal({backdrop:'static', keyboard:false, show:true});
+        });
+    }
+
+    async function initPrintingUI(){
+        try{
+            const s = JSON.parse(await eel.settings_get()());
+            const printing = (s && s.printing) ? s.printing : {selected_printer:'', label_template:''};
+            await obtenerConfiguracion();
+            if(printing.selected_printer){ $("#selectImpresora").val(printing.selected_printer); impresoraSeleccionada = printing.selected_printer; }
+            if(printing.label_template){ $("#selectConfiguracion").val(printing.label_template); body = printing.label_template; }
+            $("#btnGuardarImpresion").off('click').on('click', async function(){
+                await eel.settings_save($("#selectImpresora").val()||'', $("#selectConfiguracion").val()||'')();
+                alert('Configuración de impresión guardada');
+            });
+        }catch(e){ console.error(e); }
+    }
+
+    function renderProfiles(){
+        const profiles = _config && _config.profiles ? _config.profiles : {};
+        const active = _config && _config.active ? _config.active : '';
+        $("#selectPerfil").empty();
+        Object.keys(profiles).forEach(k => {
+            $("#selectPerfil").append(`<option value="${k}">${k}${k===active?' (activo)':''}</option>`);
+        });
+        // Rellenar formulario con el activo
+        const p = profiles[active] || {};
+        $("#inputNombrePerfil").val(p.name || active || '');
+        $("#inputEndpoint").val(p.endpoint || '');
+        $("#inputUsuario").val(p.username || '');
+        $("#inputPassword").val(p.password || '');
+        $("#chkRecordar").prop('checked', !!p.remember);
+        $("#lblPerfilActivo").text(active||'(sin perfil)');
+        $("#lblEndpointActivo").text((p.endpoint||'').toString());
+    }
+
+    async function doLogin(usuario, password, persistCreds){
+        if (!usuario || !password){
+            alert("Ingresa el usuario y contraseña");
+            return;
+        }
+        const usuario_contraseña = usuario + "|" + password;
+        const response = JSON.parse(await get_intra(5, 1, 1, 1, usuario_contraseña));
+        if (response.err == '1') {
+            alert("Usuario o contraseña incorrectos");
+            return;
+        }
+        id_user = response.idResp;
+        if(persistCreds){
+            // Guardar credenciales en el perfil activo
+            await eel.config_save_profile($("#inputNombrePerfil").val()||_config.active, $("#inputEndpoint").val(), usuario, password, true, true)();
+            _config = JSON.parse(await eel.config_get()());
+        }
+        $("#modalLogin .modal-body").html("<h3>¡Bienvenido " + usuario + "!</h3> <p>Ya puedes comenzar a utilizar el sistema</p>");
+        $("#modalLogin .modal-footer").html("<button type='button' class='btn btn-primary' data-dismiss='modal'>Cerrar</button>");
+        $("#modalLogin .modal-header").html("<h5 class='modal-title'>Bienvenido</h5>" );
+        $("#modalLogin").modal('hide');
+        $("#guardarLogin").hide();
+
+        await postLoginInit();
+    }
+
+    async function tryAutoLoginOrPrompt(){
+        try{
+            const creds = JSON.parse(await eel.get_saved_credentials()());
+            if(creds.username && creds.password){
+                await doLogin(creds.username, creds.password, false);
+                return;
+            }
+        }catch(e){}
+        $("#modalLogin").modal('show');
+    }
+
+    async function postLoginInit(){
+        await obtenerConfiguracion();
+        $("#selectTipoEtiquetas").append("<option value=''>Cargando opciones ...</option>");
+        await select_TiposEtiquetas();
+
+        $("#selectConfiguracion").html('<option value="0">Cargando...</option>')
+        await obtenerSelectConfiguracion();
+
+        $("#btnImprimir").off('click').on('click', function (){
+            if ($("#txtCantidad").val() == "") {
+                alert("Ingresa la cantidad de etiquetas a imprimir");
+                return;
+            }
+            if ($("#txtCantidad").val() <= 0) {
+                alert("Ingresa una cantidad mayor a 0");
+                return;
+            }
+            printEtiqueta(unit_qr, unit_titulo, unit_subtitulo, unit_texto, $("#txtCantidad").val(), body);
+            $("#modalEtiquetar").modal("hide");
+        });
     }
 
 
